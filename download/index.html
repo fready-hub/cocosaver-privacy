@@ -42,7 +42,14 @@
   if (from !== "invite" || !/^[A-HJ-NP-Z2-9]{6}$/.test(code)) code = "";
   if (ref && code) ref += "&utm_content=" + code;
   var play = "https://play.google.com/store/apps/details?id=world.rapa.cocosaver" + (ref ? "&referrer=" + encodeURIComponent(ref) : "");
-  var target = isIOS ? "https://apps.apple.com/kr/app/%EC%BD%94%EC%BD%94%EC%84%B8%EC%9D%B4%EB%B2%84/id6815067248" : (isAndroid ? play : null);
+  // 아이폰 설치 출처(#646) — App Store 캠페인 링크. ct 는 채널 키 그대로(30자 이하), pt 는 우리 제공자 토큰(비밀값 아님).
+  // 표에 없는 from 은 붙이지 않는다.
+  var appStore = "https://apps.apple.com/kr/app/apple-store/id6815067248";
+  if (Object.prototype.hasOwnProperty.call(REF, from)) appStore += "?pt=129500096&ct=" + from + "&mt=8";
+  if (isIOS) document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("appstore").href = appStore;
+  });
+  var target = isIOS ? appStore : (isAndroid ? play : null);
   if (isIOS && code) {
     // App Store 는 referrer 를 못 넘긴다 — 바로 넘기지 않고 코드를 먼저 보여 준다
     document.documentElement.className = "invite";
@@ -92,7 +99,7 @@
   <p class="status">스토어로 이동하고 있어요. 안 넘어가면 아래 버튼을 눌러 주세요.</p>
   <div id="invite"><p>설치한 뒤 앱의 설정 › 가족 초대에서 이 코드를 넣어 주세요.</p><p id="invite-code"></p></div>
   <nav class="stores" aria-label="스토어 선택">
-    <a href="https://apps.apple.com/kr/app/%EC%BD%94%EC%BD%94%EC%84%B8%EC%9D%B4%EB%B2%84/id6815067248">App Store에서 받기</a>
+    <a id="appstore" href="https://apps.apple.com/kr/app/apple-store/id6815067248">App Store에서 받기</a>
     <a class="alt" href="https://play.google.com/store/apps/details?id=world.rapa.cocosaver">Google Play에서 받기</a>
   </nav>
   <p class="note">코스트코 코리아와 제휴 관계가 없는 독립 앱입니다.</p>
